@@ -1,0 +1,339 @@
+import { items } from "./catalog.js";
+import { GoldleafGame, PICK_COUNT, ROUND_COUNT, REPLAY_PRICE, rarityValues, prizeName } from "./game.js";
+import { drawSprite, paintFoil, wireScratch } from "./scratch.js";
+
+const root = document.querySelector("#app");
+const announcements = document.querySelector("#announce");
+const storageKey = "goldleaf.web.v1:" + new URL(".", document.baseURI).pathname;
+const practiceEnabled = ["localhost", "127.0.0.1", "[::1]"].includes(location.hostname);
+const formatCoins = new Intl.NumberFormat();
+const formatDate = new Intl.DateTimeFormat("en-CA", { weekday: "short", month: "short", day: "numeric" });
+let storage = null;
+try { storage = window.localStorage; } catch { /* Privacy settings can disable persistent storage. */ }
+let daily = new GoldleafGame({ storage, key: storageKey });
+daily.dismissReceipt();
+let game = daily;
+let page = "game";
+let viewedOption = null;
+let justRevealed = null;
+
+function escape(text) {
+  return String(text).replace(/[&<>"']/g, character => ({
+    "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+  })[character]);
+}
+
+const coins = amount => formatCoins.format(amount);
+const label = key => key[0].toUpperCase() + key.slice(1);
+const date = () => formatDate.format(new Date(game.ticket.key + "T12:00:00"));
+const sprite = relic => `<canvas class="sprite" data-sprite="${escape(relic)}" aria-hidden="true"></canvas>`;
+const divider = () => '<hr class="divider">';
+const action = (type, text, { primary = false, wide = false, disabled = false, key = "" } = {}) =>
+  `<button type="button" class="action${primary ? " primary" : ""}${wide ? " wide" : ""}" data-action="${type}" data-key="${escape(key)}"${disabled ? " disabled" : ""}>${escape(text)}</button>`;
+
+function header() {
+  const subtitle = game.practice ? "Practice " + (game.practiceIndex + 1) : date();
+  const onReceipt = page === "receipt" || (page === "game" && game.stage === "receipt");
+  const button = game.practice ? action("exit-practice", "Exit practice")
+    : page === "vault" ? action("return-to-game", "Back") : onReceipt ? "" : action("open-vault", "Vault");
+  return `<header class="header">
+    <div class="brand">
+      <span class="brand-mark" aria-hidden="true">◆</span>
+      <div><div class="brand-name">Goldleaf</div><div class="eyebrow">${escape(subtitle)}</div></div>
+    </div>
+    ${button}
+  </header>`;
+}
+
+function tile({ index, prize, revealed, silhouette, selected = false, inspect = false }) {
+  const scratchable = !revealed && game.scratchable(index);
+  const className = [
+    "tile", scratchable ? "scratchable" : "", selected ? "selected" : "",
+    !revealed && !scratchable ? "locked" : "", revealed ? "data-revealed" : "",
+    revealed && justRevealed === index ? "fresh-reveal" : ""
+  ].filter(Boolean).join(" ");
+  const tileLabel = revealed
+    ? prize.learned ? `Learned ${items[prize.relic].name}` : `${prizeName(prize)}, ${label(prize.rarity)}, ${prize.coins} coins`
+    : prize.learned ? `Tile ${index + 1}, covered silhouette` : `${items[silhouette].name} silhouette`;
+  const children = [
+    sprite(prize.relic),
+    revealed ? "" : '<canvas class="foil" aria-hidden="true"></canvas>',
+    revealed && !prize.learned ? `<span class="value" aria-hidden="true">${coins(prize.coins)}</span>` : "",
+    selected ? '<span class="check" aria-hidden="true">✓</span>' : ""
+  ].join("");
+  return `<button type="button" class="${className}" data-tile="${index}"
+    data-silhouette="${escape(silhouette)}" data-rarity="${escape(prize.rarity)}"
+    aria-label="${escape(tileLabel)}"${scratchable ? ' aria-describedby="scratch-instructions"' : ""}
+    ${inspect ? 'data-action="inspect" aria-pressed="' + (viewedOption === index) + '"' : ""}
+    ${!scratchable && !inspect ? "disabled" : ""}>${children}</button>`;
+}
+
+function row(prize, reference, suffix = "") {
+  const subtext = prize.learned ? reference : [reference, label(prize.rarity)].filter(Boolean).join(" · ");
+  return `<li class="row">
+    <span class="row-icon" data-rarity="${escape(prize.rarity)}">${sprite(prize.relic)}</span>
+    <span class="row-item">${escape(prizeName(prize))}<small>${escape(subtext)}</small></span>
+    ${prize.learned ? "" : suffix || `<span class="row-coins">${coins(prize.coins)}</span>`}
+  </li>`;
+}
+
+function drawRows(draws) {
+  const rows = draws.map(({ index, prize }) => row(prize, "Tile " + (index + 1))).join("");
+  return `<ul class="rows drawn">${rows}</ul>`;
+}
+
+function freeTicket() {
+  const title = game.practice ? "Practice scratch" : game.ticket.replay ? "Replay scratch" : "Daily scratch";
+  const remaining = game.freeRemaining;
+  const tiles = game.freeBoard.map((prize, index) => tile({
+    index, prize, silhouette: prize.relic, revealed: game.ticket.free.some(pick => pick.index === index)
+  })).join("");
+  const pips = Array.from({ length: PICK_COUNT }, (_, i) => `<span class="pip${i < PICK_COUNT - remaining ? " filled" : ""}"></span>`).join("");
+  return `<section class="ticket">
+    <div class="ticket-heading">
+      <h1 tabindex="-1">${title}</h1>
+      <p>Scratch any 3 silhouettes to learn their names before the puzzle.</p>
+      <span class="sr-only" id="scratch-instructions">Drag across the foil, or activate a tile with the keyboard.</span>
+    </div>
+    <div class="grid">${tiles}</div>
+    ${divider()}
+    ${remaining ? `<div class="progress"><span data-scratch-progress>${remaining} ${remaining === 1 ? "scratch" : "scratches"} left</span><span class="pips" aria-hidden="true">${pips}</span></div>` : ""}
+    ${game.ticket.free.length ? drawRows(game.ticket.free) : ""}
+    ${remaining ? "" : action("start-puzzle", "Start puzzle", { primary: true, wide: true })}
+  </section>`;
+}
+
+function explanation(options) {
+  const picked = game.ticket.answers[game.ticket.round].prize;
+  const best = game.currentClue.options[0];
+  const option = options[viewedOption] ?? best;
+  return `<div class="earnings" data-rarity="${escape(picked.rarity)}">${escape(prizeName(picked))} · ${coins(picked.coins)} coins</div>
+    <div class="explanation" aria-live="polite">
+      <h2>${option.relic === best.relic ? "Best pick" : label(option.rarity)} · ${escape(items[option.relic].name)}</h2>
+      <p>${escape(option.explanation)}</p>
+    </div>
+    <p class="hint">Tap a tile to compare the answers.</p>`;
+}
+
+function puzzleTicket() {
+  const options = game.silhouettes;
+  const pick = game.ticket.answers[game.ticket.round];
+  const tiles = options.map(({ relic, rarity }, index) => tile({
+    index, prize: pick?.index === index ? pick.prize : { relic, rarity, coins: rarityValues[rarity] },
+    silhouette: relic, revealed: Boolean(pick), selected: pick?.index === index, inspect: Boolean(pick)
+  })).join("");
+  const next = game.ticket.round === ROUND_COUNT - 1 ? "See receipt" : "Next question";
+  return `<section class="ticket">
+    <div class="ticket-heading">
+      <div class="question-head"><span class="eyebrow">Question ${game.ticket.round + 1} / ${ROUND_COUNT}</span><span class="eyebrow">Streak ${game.streakRate / 100}×</span></div>
+      <h1 class="clue" tabindex="-1">${escape(game.currentClue.question)}</h1>
+      <p data-scratch-progress>${pick ? "Answer revealed" : "Drag to scratch one silhouette."}</p>
+      <span class="sr-only" id="scratch-instructions">Drag across the foil, or activate a tile with the keyboard.</span>
+    </div>
+    <div class="grid">${tiles}</div>
+    ${pick ? divider() + explanation(options) + action("next-question", next, { primary: true, wide: true }) : ""}
+  </section>`;
+}
+
+function receipt() {
+  const subtitle = game.practice ? "Practice ticket " + (game.practiceIndex + 1)
+    : (game.ticket.replay ? "Replay ticket" : "Daily ticket") + " · " + date();
+  const answers = game.ticket.answers.map(({ prize }, i) => row(prize, "Round " + (i + 1))).join("");
+  const controls = game.practice
+    ? action("next-practice", "Next practice ticket", { primary: true, wide: true })
+    : action("open-vault", "Go to vault", { primary: true, wide: true });
+  return `<section class="ticket receipt">
+    <div class="ticket-heading"><h1 tabindex="-1">All scratched</h1><p class="eyebrow">${escape(subtitle)}</p></div>
+    ${divider()}
+    <h2 class="eyebrow">${game.ticket.study ? "Silhouettes learned" : "Free scratches"}</h2>
+    ${drawRows(game.ticket.free)}
+    ${divider()}
+    <h2 class="eyebrow">Puzzle · ${game.bestCount} / ${ROUND_COUNT} best picks</h2>
+    <ul class="rows">${answers}</ul>
+    ${divider()}
+    <div class="total"><span>Total earned</span><strong>${coins(game.earned)} coins</strong></div>
+    <div class="actions">${controls}</div>
+  </section>`;
+}
+
+function returnTicket() {
+  const replay = game.ticket.replay ? "" : `<section class="replay">
+    <span class="eyebrow">Wallet · ${coins(game.wallet)} coins</span>
+    ${action("replay", "Play again for " + coins(REPLAY_PRICE) + " coins", { primary: true, wide: true, disabled: !game.canReplay })}
+  </section>`;
+  return `<section class="ticket return">
+    <div class="ticket-heading"><h1 tabindex="-1">Come back tomorrow</h1></div>
+    <h2 class="eyebrow">${game.originals.some(({ prize }) => prize.learned) ? "Today’s learned silhouettes" : "Today’s free scratches"}</h2>
+    ${drawRows(game.originals)}
+    <div class="actions">${action("view-receipt", "View receipt")}</div>
+  </section>${replay}`;
+}
+
+function vault() {
+  const entries = game.vault.map(({ key, prize, quantity }) =>
+    row(prize, quantity > 1 ? "×" + quantity : "", action("sell", "Sell " + coins(prize.coins), { key }))
+  ).join("");
+  return `<section class="ticket vault">
+    <div class="ticket-heading"><h1 tabindex="-1">Vault</h1></div>
+    <div class="balances">
+      <div class="balance"><span class="eyebrow">Vault value</span><span class="amount">${coins(game.vaultValue)}</span></div>
+      <div class="balance"><span class="eyebrow">Wallet</span><span class="amount">${coins(game.wallet)}</span></div>
+    </div>
+    ${practiceEnabled ? `<div class="practice">${action("practice", "Practice", { wide: true })}<p class="eyebrow">Free tickets with separate progress</p></div>` : ""}
+    ${entries ? `<ul class="rows">${entries}</ul>` : "<p>Your prizes will appear here.</p>"}
+  </section>`;
+}
+
+function render({ heading = false, focus = null } = {}) {
+  const content = page === "vault" ? vault() : page === "receipt" ? receipt()
+    : ({ free: freeTicket, puzzle: puzzleTicket, receipt, return: returnTicket })[game.stage]();
+  const notice = !game.practice && !game.storageAvailable
+    ? '<p class="notice">Your browser is keeping progress for this tab only.</p>' : "";
+  root.innerHTML = header() + '<main>' + content + notice + '</main>';
+  root.querySelectorAll("[data-sprite]").forEach(canvas => drawSprite(canvas, canvas.dataset.sprite));
+  wireBoard();
+  justRevealed = null;
+  if (heading) {
+    window.scrollTo(0, 0);
+    root.querySelector("h1")?.focus({ preventScroll: true });
+  } else if (focus) {
+    root.querySelector(focus)?.focus({ preventScroll: true });
+  }
+}
+
+function wireBoard() {
+  const tiles = [...root.querySelectorAll("[data-tile]")];
+  const status = root.querySelector("[data-scratch-progress]");
+  for (const tileButton of tiles) {
+    const foil = tileButton.querySelector(".foil");
+    if (!foil) continue;
+    const index = Number(tileButton.dataset.tile);
+    const previous = game.ticket.scratch?.index === index ? game.ticket.scratch.cells : [];
+    paintFoil(foil, tileButton.dataset.silhouette, previous);
+    if (tileButton.disabled) continue;
+    const update = percent => {
+      if (status) status.textContent = `Foil scratched · ${percent}%`;
+    };
+    if (previous.length) update(Math.floor(previous.length * 100 / 1296));
+    wireScratch(tileButton, foil, {
+      previous,
+      lock() {
+        if (!game.beginScratch(index)) return false;
+        for (const other of tiles) {
+          if (other === tileButton || !other.querySelector(".foil")) continue;
+          other.disabled = true;
+          other.classList.add("locked");
+          other.classList.remove("scratchable");
+        }
+        return true;
+      },
+      progress: update,
+      store: cells => game.recordScratch(index, cells),
+      reveal(keyboard) {
+        const prize = game.finishScratch(index);
+        if (!prize) return;
+        justRevealed = index;
+        viewedOption = null;
+        announcements.textContent = prize.learned
+          ? `Learned ${items[prize.relic].name}.`
+          : `${prizeName(prize)}, ${label(prize.rarity)}, ${prize.coins} coins`;
+        render({ focus: keyboard ? '[data-action="next-question"], [data-action="start-puzzle"], .scratchable' : null });
+      }
+    });
+  }
+}
+
+root.addEventListener("click", event => {
+  const element = event.target.closest("[data-action]");
+  if (!element) return;
+  const actionName = element.dataset.action;
+  let changed = true;
+  let keepScroll = false;
+  switch (actionName) {
+    case "open-vault":
+      daily.dismissReceipt();
+      page = "vault";
+      break;
+    case "return-to-game":
+      page = "game";
+      break;
+    case "start-puzzle":
+      changed = game.startPuzzle();
+      break;
+    case "next-question":
+      changed = game.nextQuestion();
+      viewedOption = null;
+      break;
+    case "inspect":
+      viewedOption = Number(element.dataset.tile);
+      keepScroll = true;
+      break;
+    case "view-receipt":
+      page = "receipt";
+      break;
+    case "sell": {
+      const entry = daily.vault.find(prize => prize.key === element.dataset.key);
+      changed = daily.sell(element.dataset.key);
+      keepScroll = true;
+      if (changed && entry) announcements.textContent = `Sold ${prizeName(entry.prize)}. Wallet: ${coins(daily.wallet)} coins.`;
+      break;
+    }
+    case "replay":
+      changed = daily.buyReplay();
+      break;
+    case "practice":
+      if (!practiceEnabled) return;
+      game = new GoldleafGame({ practice: true });
+      page = "game";
+      viewedOption = null;
+      break;
+    case "exit-practice":
+      game = daily;
+      page = "vault";
+      break;
+    case "next-practice":
+      changed = game.nextPractice();
+      viewedOption = null;
+      break;
+    default:
+      changed = false;
+  }
+  if (changed) {
+    const focus = actionName === "inspect" ? `[data-tile="${viewedOption}"]`
+      : actionName === "sell" ? '[data-action="sell"], [data-action="return-to-game"]' : null;
+    render({ heading: !keepScroll, focus });
+  }
+});
+
+function refreshDay() {
+  if (!daily.refresh() || game.practice) return;
+  if (page === "receipt") page = "game";
+  viewedOption = null;
+  render();
+}
+
+document.addEventListener("visibilitychange", () => {
+  if (game.practice) return;
+  if (document.hidden) {
+    if (daily.dismissReceipt()) render();
+  } else refreshDay();
+});
+window.addEventListener("focus", refreshDay);
+window.addEventListener("storage", event => {
+  if (event.key !== storageKey) return;
+  const viewingDaily = !game.practice;
+  daily = new GoldleafGame({ storage, key: storageKey });
+  if (viewingDaily) {
+    game = daily;
+    if (page === "receipt" && !daily.completed) page = "game";
+    render();
+  }
+});
+setInterval(refreshDay, 60000);
+
+render();
+if ("serviceWorker" in navigator && window.isSecureContext && location.protocol !== "file:") {
+  navigator.serviceWorker.register("./sw.js").catch(() => {
+    // The page remains playable when its host or browser disallows offline caching.
+  });
+}

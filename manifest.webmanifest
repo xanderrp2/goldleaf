@@ -1,0 +1,11 @@
+{
+  "name": "Goldleaf",
+  "short_name": "Goldleaf",
+  "id": "./",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f5bd52",
+  "theme_color": "#f5bd52",
+  "icons": [{"src": "./assets/goldleaf.png", "sizes": "1024x1024", "type": "image/png", "purpose": "any"}]
+}
