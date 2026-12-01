@@ -85,6 +85,7 @@ function drawRows(draws) {
 function freeTicket() {
   const title = game.practice ? "Practice scratch" : game.ticket.replay ? "Replay scratch" : "Daily scratch";
   const remaining = game.freeRemaining;
+  const startLabel = game.practice || game.ticket.replay ? "Start puzzle" : "Try daily questions";
   const tiles = game.freeBoard.map((prize, index) => tile({
     index, prize, silhouette: prize.relic, revealed: game.ticket.free.some(pick => pick.index === index)
   })).join("");
@@ -92,14 +93,15 @@ function freeTicket() {
   return `<section class="ticket">
     <div class="ticket-heading">
       <h1 tabindex="-1">${title}</h1>
-      <p>Scratch any 3 silhouettes to learn their names before the puzzle.</p>
-      <span class="sr-only" id="scratch-instructions">Drag across the foil, or activate a tile with the keyboard.</span>
+      ${remaining
+        ? `<p>Scratch any 3 silhouettes to learn their names before the puzzle.</p>
+           <span class="sr-only" id="scratch-instructions">Drag across the foil, or activate a tile with the keyboard.</span>`
+        : action("start-puzzle", startLabel, { primary: true, wide: true })}
     </div>
     <div class="grid">${tiles}</div>
     ${divider()}
     ${remaining ? `<div class="progress"><span data-scratch-progress>${remaining} ${remaining === 1 ? "scratch" : "scratches"} left</span><span class="pips" aria-hidden="true">${pips}</span></div>` : ""}
     ${game.ticket.free.length ? drawRows(game.ticket.free) : ""}
-    ${remaining ? "" : action("start-puzzle", "Start puzzle", { primary: true, wide: true })}
   </section>`;
 }
 
@@ -238,6 +240,7 @@ function wireBoard() {
           ? `Learned ${items[prize.relic].name}.`
           : `${prizeName(prize)}, ${label(prize.rarity)}, ${prize.coins} coins`;
         render({ focus: keyboard ? '[data-action="next-question"], [data-action="start-puzzle"], .scratchable' : null });
+        root.querySelector('[data-action="start-puzzle"]')?.scrollIntoView({ block: "nearest" });
       }
     });
   }

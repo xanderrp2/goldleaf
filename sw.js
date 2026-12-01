@@ -1,5 +1,5 @@
 const prefix = "goldleaf-web:" + self.registration.scope + ":";
-const cacheName = prefix + "3";
+const cacheName = prefix + "4";
 const assets = [
   "./", "./index.html", "./styles.css", "./app.js", "./game.js", "./catalog.js",
   "./scratch.js", "./manifest.webmanifest", "./assets/goldleaf.png", "./assets/goldleaf-pixel.ttf"
@@ -7,7 +7,8 @@ const assets = [
 const assetUrls = new Set(assets.map(path => new URL(path, self.registration.scope).href));
 
 self.addEventListener("install", event => {
-  event.waitUntil(caches.open(cacheName).then(cache => cache.addAll(assets)).then(() => self.skipWaiting()));
+  const requests = [...assetUrls].map(url => new Request(url, { cache: "reload" }));
+  event.waitUntil(caches.open(cacheName).then(cache => cache.addAll(requests)).then(() => self.skipWaiting()));
 });
 
 self.addEventListener("activate", event => {
