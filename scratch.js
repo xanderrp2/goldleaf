@@ -66,10 +66,12 @@ function paintSprite(context, relic, size, ink = null) {
   });
 }
 
+const SPRITE_SIZE = 32;
+
 export function drawSprite(canvas, relic) {
-  canvas.width = 16;
-  canvas.height = 16;
-  paintSprite(canvas.getContext("2d"), relic, 16);
+  canvas.width = SPRITE_SIZE;
+  canvas.height = SPRITE_SIZE;
+  paintSprite(canvas.getContext("2d"), relic, SPRITE_SIZE);
 }
 
 export function paintFoil(canvas, silhouette, cells = []) {
@@ -94,7 +96,7 @@ export function paintFoil(canvas, silhouette, cells = []) {
     context.stroke();
   }
   if (silhouette) {
-    paintSprite(context, silhouette, 86, "#52554c");
+    paintSprite(context, silhouette, SPRITE_SIZE * 3, "#52554c");
   } else {
     context.fillStyle = "#73776c";
     for (let offset = -1; offset < 2; offset++) {
