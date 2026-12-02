@@ -228,6 +228,40 @@ h1, h2, h3, p { margin: 0; }
 .receipt .eyebrow { margin: 6px 0 0; }
 .receipt h2 { margin-bottom: 8px; }
 .receipt .total { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 14px; }
+
+.scratch-recap.ticket {
+  position: fixed;
+  inset: 0;
+  width: min(390px, calc(100% - 24px));
+  max-height: calc(100% - 24px);
+  max-height: calc(100dvh - max(24px, env(safe-area-inset-top, 0px) + env(safe-area-inset-bottom, 0px) + 16px));
+  margin: auto;
+  padding: clamp(16px, 5vw, 24px) clamp(16px, 5vw, 24px) 24px;
+  border: 0;
+  color: var(--ink);
+  background: transparent;
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+.scratch-recap:not([open]) { display: none; }
+.scratch-recap::backdrop { background: #28180fd1; }
+.scratch-recap .ticket-heading { margin: 0; }
+.scratch-recap .eyebrow { margin: 0 0 8px; }
+.scratch-recap #recap-title { font-size: clamp(1.45rem, 5.4vw, 2rem); line-height: 1.13; margin: 0; }
+.scratch-recap #recap-title:focus { outline: none; }
+.scratch-recap .divider { margin: 12px 0; }
+.scratch-recap .drawn { margin: 0; }
+.recap-back {
+  display: block;
+  margin: 2px auto 0;
+  background: none;
+  border: 0;
+  padding: 7px 14px;
+  min-height: 38px;
+  font-size: .85rem;
+  color: var(--muted);
+  text-decoration: underline;
+}
 .total strong { font-size: 1.18rem; font-weight: normal; }
 .actions { display: flex; align-items: stretch; gap: 7px; }
 .actions .primary { flex: 1; }

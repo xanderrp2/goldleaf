@@ -16,6 +16,7 @@ let game = daily;
 let page = "game";
 let viewedOption = null;
 let justRevealed = null;
+let recapDismissedFor = null;
 
 function escape(text) {
   return String(text).replace(/[&<>"']/g, character => ({
@@ -105,6 +106,29 @@ function freeTicket() {
   </section>`;
 }
 
+function scratchRecap() {
+  if (page !== "game" || game.stage !== "free" || game.freeRemaining !== 0 ||
+      recapDismissedFor === game.ticket) return "";
+  return `<dialog class="ticket receipt scratch-recap" aria-labelledby="recap-title" aria-describedby="recap-next">
+    <div class="ticket-heading">
+      <p class="eyebrow">Scratch recap · ${PICK_COUNT} / ${PICK_COUNT}</p>
+      <h2 id="recap-title" tabindex="-1">Silhouettes learned</h2>
+      <p id="recap-next">Next: five questions. Scratch one item per question to make your pick.</p>
+    </div>
+    ${divider()}
+    ${drawRows(game.ticket.free)}
+    ${divider()}
+    ${action("start-puzzle", "Continue to questions", { primary: true, wide: true })}
+    <button type="button" class="recap-back" data-action="dismiss-scratch-recap">Back to board</button>
+  </dialog>`;
+}
+
+function dismissScratchRecap(dialog) {
+  recapDismissedFor = game.ticket;
+  dialog.close();
+  root.querySelector('main [data-action="start-puzzle"]')?.focus();
+}
+
 function explanation(options) {
   const picked = game.ticket.answers[game.ticket.round].prize;
   const best = game.currentClue.options[0];
@@ -191,10 +215,20 @@ function render({ heading = false, focus = null } = {}) {
     : ({ free: freeTicket, puzzle: puzzleTicket, receipt, return: returnTicket })[game.stage]();
   const notice = !game.practice && !game.storageAvailable
     ? '<p class="notice">Your browser is keeping progress for this tab only.</p>' : "";
-  root.innerHTML = header() + '<main>' + content + notice + '</main>';
+  root.innerHTML = header() + '<main>' + content + notice + '</main>' + scratchRecap();
   root.querySelectorAll("[data-sprite]").forEach(canvas => drawSprite(canvas, canvas.dataset.sprite));
   wireBoard();
   justRevealed = null;
+  const recap = root.querySelector(".scratch-recap");
+  if (typeof recap?.showModal === "function") {
+    recap.addEventListener("cancel", event => {
+      event.preventDefault();
+      dismissScratchRecap(recap);
+    });
+    recap.showModal();
+    recap.querySelector("#recap-title")?.focus({ preventScroll: true });
+    return;
+  }
   if (heading) {
     window.scrollTo(0, 0);
     root.querySelector("h1")?.focus({ preventScroll: true });
@@ -240,7 +274,9 @@ function wireBoard() {
           ? `Learned ${items[prize.relic].name}.`
           : `${prizeName(prize)}, ${label(prize.rarity)}, ${prize.coins} coins`;
         render({ focus: keyboard ? '[data-action="next-question"], [data-action="start-puzzle"], .scratchable' : null });
-        root.querySelector('[data-action="start-puzzle"]')?.scrollIntoView({ block: "nearest" });
+        if (!root.querySelector('.scratch-recap[open]')) {
+          root.querySelector('main [data-action="start-puzzle"]')?.scrollIntoView({ block: "nearest" });
+        }
       }
     });
   }
@@ -260,6 +296,9 @@ root.addEventListener("click", event => {
     case "return-to-game":
       page = "game";
       break;
+    case "dismiss-scratch-recap":
+      dismissScratchRecap(element.closest("dialog"));
+      return;
     case "start-puzzle":
       changed = game.startPuzzle();
       break;
