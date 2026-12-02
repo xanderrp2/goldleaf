@@ -4,6 +4,7 @@ export const PICK_COUNT = 3;
 export const BOARD_SIZE = 9;
 export const ROUND_COUNT = 5;
 export const REPLAY_PRICE = 1000;
+export const RETRY_PRICE = 150;
 export const rarityValues = { junk: 0, common: 1, uncommon: 10, rare: 20, legendary: 100 };
 const rarityRanks = ["junk", "common", "uncommon", "rare", "legendary"];
 const streakRates = [100, 120, 144, 173, 200];
@@ -75,12 +76,26 @@ function savedPicks(picks, maximum) {
   );
 }
 
+function savedRetry(ticket) {
+  const retry = ticket.retry;
+  if (retry === undefined) return true; // Saves made before retries existed.
+  return retry && ticket.round === ROUND_COUNT && !ticket.replay &&
+    Number.isInteger(retry.round) && retry.round >= 0 && retry.round < ROUND_COUNT &&
+    ticket.answers[retry.round]?.prize.rarity !== "legendary" &&
+    typeof retry.closed === "boolean" && (!retry.closed || retry.pick !== null) &&
+    (retry.pick === null || savedPicks([retry.pick], 1)) &&
+    (retry.scratch === null || (
+      retry.pick === null && Number.isInteger(retry.scratch?.index) &&
+      retry.scratch.index >= 0 && retry.scratch.index < BOARD_SIZE && Array.isArray(retry.scratch.cells)
+    ));
+}
+
 function playableSave(stored) {
   const ticket = stored?.ticket;
   return stored?.version === 1 && ticket && /^\d{4}-\d{2}-\d{2}$/.test(ticket.key) &&
     Number.isInteger(ticket.pack) && ticket.pack >= 0 && ticket.pack < packCount &&
     Number.isInteger(ticket.round) && ticket.round >= 0 && ticket.round <= ROUND_COUNT &&
-    savedPicks(ticket.free, PICK_COUNT) && savedPicks(ticket.answers, ROUND_COUNT) &&
+    savedPicks(ticket.free, PICK_COUNT) && savedPicks(ticket.answers, ROUND_COUNT) && savedRetry(ticket) &&
     ticket.answers.length >= ticket.round && ticket.answers.length <= ticket.round + 1 &&
     (ticket.firstFree === null || savedPicks(ticket.firstFree, PICK_COUNT)) &&
     (ticket.scratch === null || (
@@ -132,12 +147,28 @@ export class GoldleafGame {
   }
   get vaultValue() { return this.data.prizes.reduce((total, prize) => total + prize.coins, 0); }
   get bestCount() { return this.ticket.answers.filter(answer => answer.prize.rarity === "legendary").length; }
-  get canReplay() { return !this.practice && this.completed && !this.ticket.replay && this.wallet >= REPLAY_PRICE; }
+  get canReplay() {
+    return !this.practice && this.completed && !this.ticket.replay &&
+      (!this.ticket.retry || this.ticket.retry.closed) && this.wallet >= REPLAY_PRICE;
+  }
+  get retryOptions() {
+    if (this.practice || !this.completed || this.ticket.replay || this.ticket.retry) return [];
+    return this.ticket.answers.flatMap(({ prize }, round) => prize.rarity === "legendary" ? [] : [{
+      round, question: clues[this.ticket.pack * ROUND_COUNT + round].question
+    }]);
+  }
+  get scratchState() { return this.stage === "retry" ? this.ticket.retry.scratch : this.ticket.scratch; }
   get stage() {
-    if (this.completed) return this.ticket.dismissed ? "return" : "receipt";
+    if (this.completed) {
+      if (this.ticket.retry && !this.ticket.retry.closed) return this.ticket.retry.pick ? "retry-result" : "retry";
+      return this.ticket.dismissed ? "return" : "receipt";
+    }
     return this.ticket.startedPuzzle ? "puzzle" : "free";
   }
-  get currentClue() { return clues[this.ticket.pack * ROUND_COUNT + this.ticket.round]; }
+  get currentClue() {
+    const round = this.stage === "retry" || this.stage === "retry-result" ? this.ticket.retry.round : this.ticket.round;
+    return clues[this.ticket.pack * ROUND_COUNT + round];
+  }
   get streakRate() {
     let consecutive = 0;
     for (let i = this.ticket.round - 1; i >= 0; i--) {
@@ -164,7 +195,9 @@ export class GoldleafGame {
     }));
   }
   get silhouettes() {
-    return shuffled(this.currentClue.options, random(this.ticketSeed + this.ticket.round + 17));
+    const retry = this.stage === "retry" || this.stage === "retry-result";
+    const round = retry ? this.ticket.retry.round : this.ticket.round;
+    return shuffled(this.currentClue.options, random(this.ticketSeed + round + (retry ? 9511 : 17)));
   }
   get vault() {
     const entries = new Map();
@@ -182,7 +215,8 @@ export class GoldleafGame {
 
   scratchable(index) {
     if (!Number.isInteger(index) || index < 0 || index >= BOARD_SIZE) return false;
-    if (this.ticket.scratch && this.ticket.scratch.index !== index) return false;
+    if (this.scratchState && this.scratchState.index !== index) return false;
+    if (this.stage === "retry") return true;
     if (this.stage === "free") {
       return this.freeRemaining > 0 && !this.ticket.free.some(pick => pick.index === index);
     }
@@ -191,19 +225,29 @@ export class GoldleafGame {
 
   beginScratch(index) {
     if (!this.scratchable(index)) return false;
-    this.ticket.scratch ??= { index, cells: [] };
+    const target = this.stage === "retry" ? this.ticket.retry : this.ticket;
+    target.scratch ??= { index, cells: [] };
     this.save();
     return true;
   }
 
   recordScratch(index, cells) {
-    if (this.ticket.scratch?.index !== index) return;
-    this.ticket.scratch.cells = [...cells];
+    if (this.scratchState?.index !== index) return;
+    this.scratchState.cells = [...cells];
     this.save();
   }
 
   finishScratch(index) {
-    if (this.ticket.scratch?.index !== index || !this.scratchable(index)) return null;
+    if (this.scratchState?.index !== index || !this.scratchable(index)) return null;
+    if (this.stage === "retry") {
+      const { relic, rarity } = this.silhouettes[index];
+      const prize = payout(relic, rarity);
+      this.ticket.retry.pick = { index, prize };
+      this.ticket.retry.scratch = null;
+      if (rarity !== "junk") this.data.prizes.push(prize);
+      this.save();
+      return prize;
+    }
     let prize;
     if (this.stage === "free") {
       prize = this.freeBoard[index];
@@ -245,6 +289,21 @@ export class GoldleafGame {
     if (this.practice || index < 0) return false;
     const [prize] = this.data.prizes.splice(index, 1);
     this.data.wallet += prize.coins;
+    this.save();
+    return true;
+  }
+
+  buyRetry(round) {
+    if (this.wallet < RETRY_PRICE || !this.retryOptions.some(option => option.round === round)) return false;
+    this.data.wallet -= RETRY_PRICE;
+    this.ticket.retry = { round, pick: null, scratch: null, closed: false };
+    this.save();
+    return true;
+  }
+
+  closeRetry() {
+    if (this.stage !== "retry-result") return false;
+    this.ticket.retry.closed = true;
     this.save();
     return true;
   }

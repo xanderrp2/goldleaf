@@ -1,5 +1,5 @@
 const prefix = "goldleaf-web:" + self.registration.scope + ":";
-const cacheName = prefix + "6";
+const cacheName = prefix + "7";
 const assets = [
   "./", "./index.html", "./styles.css", "./app.js", "./game.js", "./catalog.js",
   "./scratch.js", "./manifest.webmanifest", "./assets/goldleaf.png", "./assets/goldleaf-pixel.ttf"

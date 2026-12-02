@@ -1,5 +1,5 @@
 import { items } from "./catalog.js";
-import { GoldleafGame, PICK_COUNT, ROUND_COUNT, REPLAY_PRICE, rarityValues, prizeName } from "./game.js";
+import { GoldleafGame, PICK_COUNT, ROUND_COUNT, REPLAY_PRICE, RETRY_PRICE, rarityValues, prizeName } from "./game.js";
 import { drawSprite, paintFoil, wireScratch } from "./scratch.js";
 
 const root = document.querySelector("#app");
@@ -161,6 +161,51 @@ function puzzleTicket() {
   </section>`;
 }
 
+function retryOffer() {
+  if (game.stage === "retry" || game.stage === "retry-result") {
+    return `<section class="retry-offer">
+      <p>You have a retry in progress.</p>
+      ${action("return-to-game", "Resume retry", { primary: true, wide: true })}
+    </section>`;
+  }
+  const options = game.retryOptions;
+  if (!options.length) return "";
+  const short = RETRY_PRICE - game.wallet;
+  const choices = options.map(({ round, question }) =>
+    `<option value="${round}">Q${round + 1} · ${escape(question)}</option>`).join("");
+  return `<section class="retry-offer" aria-labelledby="retry-heading">
+    <h2 id="retry-heading">Retry one missed question</h2>
+    <p>One retry today. Keep your original score and play for another prize.</p>
+    <label for="retry-round">Choose a question</label>
+    <select id="retry-round">${choices}</select>
+    ${action("buy-retry", `Retry for ${coins(RETRY_PRICE)} coins`, { primary: true, wide: true, disabled: short > 0 })}
+    <p class="eyebrow">${short > 0 ? `${coins(short)} more ${short === 1 ? "coin" : "coins"} needed in your wallet. Sell prizes in the Vault.` : `Wallet · ${coins(game.wallet)} coins`}</p>
+  </section>`;
+}
+
+function retryTicket() {
+  const options = game.silhouettes;
+  const pick = game.ticket.retry.pick;
+  const tiles = options.map(({ relic, rarity }, index) => tile({
+    index, prize: pick?.index === index ? pick.prize : { relic, rarity, coins: rarityValues[rarity] },
+    silhouette: relic, revealed: Boolean(pick), selected: pick?.index === index
+  })).join("");
+  return `<section class="ticket">
+    <div class="ticket-heading">
+      <p class="eyebrow">Second chance · Question ${game.ticket.retry.round + 1}</p>
+      <h1 class="clue" tabindex="-1">${escape(game.currentClue.question)}</h1>
+      <p data-scratch-progress>${pick ? "Retry complete" : "Same question, shuffled tiles. Scratch one."}</p>
+      <span class="sr-only" id="scratch-instructions">Drag across the foil, or activate a tile with the keyboard.</span>
+    </div>
+    <div class="grid">${tiles}</div>
+    ${pick ? divider() + `<div class="explanation">
+      <h2>${pick.prize.rarity === "legendary" ? "Best pick!" : "Not the best pick"}</h2>
+      <p>${pick.prize.rarity === "junk" ? "No prize from this retry." : `${escape(prizeName(pick.prize))} added to your Vault.`}</p>
+      <p>The original score stays the same.</p>
+    </div>` + action("close-retry", "Done", { primary: true, wide: true }) : ""}
+  </section>`;
+}
+
 function receipt() {
   const subtitle = game.practice ? "Practice ticket " + (game.practiceIndex + 1)
     : (game.ticket.replay ? "Replay ticket" : "Daily ticket") + " · " + date();
@@ -179,6 +224,7 @@ function receipt() {
     ${divider()}
     <div class="total"><span>Total earned</span><strong>${coins(game.earned)} coins</strong></div>
     <div class="actions">${controls}</div>
+    ${retryOffer()}
   </section>`;
 }
 
@@ -189,6 +235,7 @@ function returnTicket() {
   </section>`;
   return `<section class="ticket return">
     <div class="ticket-heading"><h1 tabindex="-1">Come back tomorrow</h1></div>
+    ${retryOffer()}
     <h2 class="eyebrow">${game.originals.some(({ prize }) => prize.learned) ? "Today’s learned silhouettes" : "Today’s free scratches"}</h2>
     ${drawRows(game.originals)}
     <div class="actions">${action("view-receipt", "View receipt")}</div>
@@ -206,13 +253,14 @@ function vault() {
       <div class="balance"><span class="eyebrow">Wallet</span><span class="amount">${coins(game.wallet)}</span></div>
     </div>
     ${practiceEnabled ? `<div class="practice">${action("practice", "Practice", { wide: true })}<p class="eyebrow">Free tickets with separate progress</p></div>` : ""}
+    ${retryOffer()}
     ${entries ? `<ul class="rows">${entries}</ul>` : "<p>Your prizes will appear here.</p>"}
   </section>`;
 }
 
 function render({ heading = false, focus = null } = {}) {
   const content = page === "vault" ? vault() : page === "receipt" ? receipt()
-    : ({ free: freeTicket, puzzle: puzzleTicket, receipt, return: returnTicket })[game.stage]();
+    : ({ free: freeTicket, puzzle: puzzleTicket, receipt, return: returnTicket, retry: retryTicket, "retry-result": retryTicket })[game.stage]();
   const notice = !game.practice && !game.storageAvailable
     ? '<p class="notice">Your browser is keeping progress for this tab only.</p>' : "";
   root.innerHTML = header() + '<main>' + content + notice + '</main>' + scratchRecap();
@@ -244,7 +292,7 @@ function wireBoard() {
     const foil = tileButton.querySelector(".foil");
     if (!foil) continue;
     const index = Number(tileButton.dataset.tile);
-    const previous = game.ticket.scratch?.index === index ? game.ticket.scratch.cells : [];
+    const previous = game.scratchState?.index === index ? game.scratchState.cells : [];
     paintFoil(foil, tileButton.dataset.silhouette, previous);
     if (tileButton.disabled) continue;
     const update = percent => {
@@ -273,7 +321,7 @@ function wireBoard() {
         announcements.textContent = prize.learned
           ? `Learned ${items[prize.relic].name}.`
           : `${prizeName(prize)}, ${label(prize.rarity)}, ${prize.coins} coins`;
-        render({ focus: keyboard ? '[data-action="next-question"], [data-action="start-puzzle"], .scratchable' : null });
+        render({ focus: keyboard ? '[data-action="next-question"], [data-action="start-puzzle"], [data-action="close-retry"], .scratchable' : null });
         if (!root.querySelector('.scratch-recap[open]')) {
           root.querySelector('main [data-action="start-puzzle"]')?.scrollIntoView({ block: "nearest" });
         }
@@ -320,6 +368,18 @@ root.addEventListener("click", event => {
       if (changed && entry) announcements.textContent = `Sold ${prizeName(entry.prize)}. Wallet: ${coins(daily.wallet)} coins.`;
       break;
     }
+    case "buy-retry": {
+      const select = root.querySelector("#retry-round");
+      changed = Boolean(select?.value) && game.buyRetry(Number(select.value));
+      if (changed) {
+        page = "game";
+        announcements.textContent = `Retry purchased for ${coins(RETRY_PRICE)} coins.`;
+      }
+      break;
+    }
+    case "close-retry":
+      changed = game.closeRetry();
+      break;
     case "replay":
       changed = daily.buyReplay();
       break;
