@@ -266,7 +266,6 @@ h1, h2, h3, p { margin: 0; }
 .actions { display: flex; align-items: stretch; gap: 7px; }
 .actions .primary { flex: 1; }
 .return .actions { margin-top: 14px; }
-.replay { margin: 16px 0 0; display: grid; gap: 6px; padding: 11px; border: 1px solid #a5652f99; background: #ffe0a18c; text-align: center; }
 .retry-offer {
   margin: 16px 0 12px;
   padding: 12px;
@@ -311,3 +310,78 @@ h1, h2, h3, p { margin: 0; }
   .ticket-heading { margin-bottom: 13px; }
 }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .01ms !important; } }
+
+.meadow-link {
+  display: grid; gap: 7px; padding: 10px; margin: 13px 0 0;
+  border: 1px solid #819651; background: #e9e9b3; text-align: center;
+}
+.meadow-link p { color: #48532d; font-size: .88rem; }
+.vault .meadow-link { margin-bottom: 13px; }
+.meadow.ticket::after { background: linear-gradient(145deg, #fff1c7, #f7dea3 75%); }
+.meadow-field {
+  min-height: 165px; padding: 40px 8px 14px; border: 2px solid #687a47;
+  background:
+    radial-gradient(ellipse 20px 8px at 21% 7%, #fff5d5 96%, transparent),
+    radial-gradient(ellipse 30px 10px at 74% 9%, #fff5d5 96%, transparent),
+    radial-gradient(ellipse 97px 30px at 18% 51px, #9db969 98%, transparent),
+    radial-gradient(ellipse 105px 26px at 84% 52px, #aec77e 98%, transparent),
+    radial-gradient(circle at 2px 2px, #694b2b35 1px, transparent 1.25px) 0 54px / 16px 13px,
+    linear-gradient(#b9d6cb 0 50px, #c2d48b 50px, #adca78 100%);
+}
+.meadow-empty { max-width: 210px; margin: 30px auto 8px; text-align: center; color: #354329; }
+.meadow-residents {
+  display: grid; grid-template-columns: repeat(3, minmax(0,1fr));
+  align-items: start; list-style: none; gap: 13px 3px; padding: 0; margin: 0;
+}
+.resident { text-align: center; min-width: 0; }
+.resident-art {
+  display: grid; justify-items: center; align-items: end;
+  background: radial-gradient(ellipse 22px 5px at 50% 89%, #4e663655 98%, transparent);
+}
+.animal-sprite { width: min(100%, 64px); height: auto; transform-origin: 50% 88%; }
+.resident.hop .animal-sprite { animation: meadow-hop 3s infinite; }
+.resident.nod .animal-sprite { animation: meadow-nod 3.7s infinite; }
+.resident.waddle .animal-sprite { animation: meadow-waddle 3.3s infinite; }
+.resident:nth-child(even) .animal-sprite { animation-delay: -.9s; }
+.resident.new-resident .resident-art { animation: meadow-arrive .55s ease-out both; }
+.resident-name {
+  display: inline-block; margin: 1px auto 0; padding: 3px 4px;
+  background: #fff4c9; font-size: .75rem; line-height: 1.25;
+}
+.meadow-arrival {
+  text-align: center; padding: 8px; margin-top: 9px; background: #eee8ae;
+  animation: meadow-arrive .45s ease-out both;
+}
+.meadow-arrival:focus { outline: 2px solid #687a47; outline-offset: 2px; }
+.meadow-shop { display: grid; gap: 7px; margin-top: 14px; }
+.meadow-shop-heading { display: flex; align-items: center; gap: 9px; }
+.meadow-shop-heading h2 { font-size: 1.2rem; }
+.meadow-shop > p { color: var(--muted); font-size: .88rem; }
+.animal-box { flex: none; width: 52px; height: 44px; overflow: visible; }
+.animal-box.is-open .box-lid { transform-origin: 4px 11px; animation: meadow-lid .4s ease-out both; }
+@keyframes meadow-lid { to { transform: translateY(-2px) rotate(-18deg); } }
+@keyframes meadow-arrive { from { opacity: 0; transform: translateY(8px); } }
+@keyframes meadow-hop {
+  0%, 50%, 80%, 100% { transform: none; }
+  55% { transform: scale(1.04, .94); }
+  63% { transform: translateY(-7px); }
+  71% { transform: scale(1.02, .96); }
+}
+@keyframes meadow-nod {
+  0%, 37%, 69%, 100% { transform: none; }
+  52% { transform: rotate(-5deg) scaleY(.96); }
+}
+@keyframes meadow-waddle {
+  0%, 40%, 78%, 100% { transform: none; }
+  51% { transform: translateX(3px) rotate(5deg); }
+  65% { transform: translateX(-3px) rotate(-5deg); }
+}
+@media (max-width: 350px) {
+  .header { gap: 8px; }
+  .header .action { padding-inline: 9px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .meadow .animal-sprite, .meadow .new-resident .resident-art, .meadow-arrival,
+  .animal-box.is-open .box-lid { animation: none !important; }
+  .animal-box.is-open .box-lid { transform: translateY(-2px) rotate(-18deg); }
+}

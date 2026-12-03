@@ -1,0 +1,61 @@
+export const BOX_PRICE = 1000;
+
+// Original pixel sprites. Each visible character is one pixel in the palette below.
+const ink = { k: "#30263b", w: "#fff2dc", p: "#ed9aa7", o: "#df793f",
+  a: "#a4493c", y: "#ffd674", b: "#7f503e", l: "#adc684", g: "#669065",
+  d: "#6383ab", h: "#98c5df", s: "#b59bc9", r: "#775c99" };
+
+export const animals = [
+  { id: "rabbit", name: "Clover the Rabbit", motion: "hop", pixels: [
+    ".....kk...kk....","....kwwk.kwwk...","....kwpk.kpwk...","....kwpkkkpwk...",
+    ".....kwwwwwk....","....kwwwwwwwk...","...kwwkwwwkwwk..","...kppwwwwwppk..",
+    "....kwwwpwwwk...","...kkwwwwwwwkk..","..kwwwwwwwwwwwk.","..kwwwwwwwwwwwk.",
+    "...kwwwkkwwwk...","....kkk..kkk...."] },
+  { id: "fox", name: "Ember the Fox", motion: "nod", pixels: [
+    "..kk.......kk...","..kok.....kok...","..kookkkkkoook..","..kowooooowok...",
+    "..kooooooooook..","..kookooookook..","..kwwwoooowwwk..","...kwwwwwwwk....",
+    "....kkwkwkk.kk..","...koooooookowk.","..kaoooooookowk.","..kookoooookwwk.",
+    "...kk.kkokkwwk..","........kkkkk..."] },
+  { id: "duck", name: "Puddle the Duck", motion: "waddle", pixels: [
+    ".......kkkk.....","......kyyyyk....",".....kyyyyyyk...",".....kyyykyyykk.",
+    ".....kyyyyyyookk","......kyyyyooook","...kkkkyyyyykkk.",
+    "..kyyyyyyyyyk...","..kyyyyyyyyyk...","...kyyyyyyyk....","....kkkkkkk.....",
+    ".....kok.kok....",".....kkk.kkk...."] },
+  { id: "frog", name: "Moss the Frog", motion: "hop", pixels: [
+    "....kk....kk....","...kllk..kllk...","..klklkkkkklk...",
+    "..kllllllllllk..","..kgllllllllgk..","...klkppllpklk..","...kllkkkkllk...",
+    "..kllllllllllk..",".kggllllllllggk.",".kgggllllllgggk.",
+    "..kkkggggggkkk..",".....kkkkkk....."] },
+  { id: "cat", name: "Miso the Cat", motion: "nod", pixels: [
+    "...kk.....kk....","...kdk...kdk....","...kdpkkkpdkk...","...kdddddddhk...",
+    "..khddkddkddhk..","..kphddppddhpk..","...khhhhhhhhk...",
+    "...kddddddddk.kk","...kdhdddddk.kdk","..kddhddddkkkdk.",
+    "..kddhhdddddkk..","...kkhhkkhhk....",".....kk..kk....."] },
+  { id: "hedgehog", name: "Bramble the Hedgehog", motion: "waddle", pixels: [
+    ".....kk.kk......","....kbkkbk.kk...","..kkbabbabkkbk..",
+    ".kbbaabaababak..",".kabbabbababbk..",".kbababbbawkkk..",
+    ".kbabbabwwwwk...",".kabbabwwkwwwkk.",".kbabbwwwwwwwkkk",
+    "..kkbwwwwwwwwkk.","....kkwwwwwkk...",".....kkkkkk....."] }
+];
+
+export function animalSprite(animal) {
+  const pixels = animal.pixels.flatMap((row, y) => [...row].map((pixel, x) =>
+    ink[pixel] ? '<path fill="' + ink[pixel] + '" d="M' + x + ' ' + (y + 14 - animal.pixels.length) + 'h1v1H' + x + 'z"/>' : ""
+  )).join("");
+  return '<svg class="animal-sprite" viewBox="0 0 16 15" shape-rendering="crispEdges" aria-hidden="true" focusable="false">' + pixels + '</svg>';
+}
+
+export function boxSprite(open) {
+  return `<svg class="animal-box${open ? " is-open" : ""}" viewBox="0 0 26 22" shape-rendering="crispEdges" aria-hidden="true" focusable="false">
+    <g class="box-lid">
+      <path fill="#4b2b28" d="M3 5h2V3h16v2h2v7H3z"/>
+      <path fill="#b77943" d="M5 6h2V5h12v1h2v5H5z"/>
+      <path fill="#f5c36a" d="M8 5h2v6H8zM16 5h2v6h-2z"/>
+    </g>
+    <path fill="#4b2b28" d="M3 11h20v8h-2v2H5v-2H3z"/>
+    <path fill="#985534" d="M5 13h16v6H5z"/>
+    <path fill="#d0944e" d="M5 13h16v2H5z"/>
+    <path fill="#f5c36a" d="M8 13h2v6H8zM16 13h2v6h-2zM11 10h4v5h-4z"/>
+    <path fill="#4b2b28" d="M12 12h2v2h-2z"/>
+  </svg>`;
+}

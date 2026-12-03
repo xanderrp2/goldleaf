@@ -1,5 +1,6 @@
 import { items } from "./catalog.js";
-import { GoldleafGame, PICK_COUNT, ROUND_COUNT, REPLAY_PRICE, RETRY_PRICE, rarityValues, prizeName } from "./game.js";
+import { GoldleafGame, PICK_COUNT, ROUND_COUNT, RETRY_PRICE, rarityValues, prizeName } from "./game.js";
+import { animals, animalSprite, boxSprite, BOX_PRICE } from "./meadow.js";
 import { drawSprite, paintFoil, wireScratch } from "./scratch.js";
 
 const root = document.querySelector("#app");
@@ -17,6 +18,7 @@ let page = "game";
 let viewedOption = null;
 let justRevealed = null;
 let recapDismissedFor = null;
+let boxArrival = null;
 
 function escape(text) {
   return String(text).replace(/[&<>"']/g, character => ({
@@ -36,6 +38,7 @@ function header() {
   const subtitle = game.practice ? "Practice " + (game.practiceIndex + 1) : date();
   const onReceipt = page === "receipt" || (page === "game" && game.stage === "receipt");
   const button = game.practice ? action("exit-practice", "Exit practice")
+    : page === "meadow" ? action("open-vault", "Back to Vault")
     : page === "vault" ? action("return-to-game", "Back") : onReceipt ? "" : action("open-vault", "Vault");
   return `<header class="header">
     <div class="brand">
@@ -225,21 +228,19 @@ function receipt() {
     <div class="total"><span>Total earned</span><strong>${coins(game.earned)} coins</strong></div>
     <div class="actions">${controls}</div>
     ${retryOffer()}
+    ${game.practice ? "" : meadowLink()}
   </section>`;
 }
 
 function returnTicket() {
-  const replay = game.ticket.replay ? "" : `<section class="replay">
-    <span class="eyebrow">Wallet · ${coins(game.wallet)} coins</span>
-    ${action("replay", "Play again for " + coins(REPLAY_PRICE) + " coins", { primary: true, wide: true, disabled: !game.canReplay })}
-  </section>`;
   return `<section class="ticket return">
     <div class="ticket-heading"><h1 tabindex="-1">Come back tomorrow</h1></div>
     ${retryOffer()}
     <h2 class="eyebrow">${game.originals.some(({ prize }) => prize.learned) ? "Today’s learned silhouettes" : "Today’s free scratches"}</h2>
     ${drawRows(game.originals)}
     <div class="actions">${action("view-receipt", "View receipt")}</div>
-  </section>${replay}`;
+    ${meadowLink()}
+  </section>`;
 }
 
 function vault() {
@@ -254,12 +255,53 @@ function vault() {
     </div>
     ${practiceEnabled ? `<div class="practice">${action("practice", "Practice", { wide: true })}<p class="eyebrow">Free tickets with separate progress</p></div>` : ""}
     ${retryOffer()}
+    ${meadowLink()}
     ${entries ? `<ul class="rows">${entries}</ul>` : "<p>Your prizes will appear here.</p>"}
   </section>`;
 }
 
+function meadowLink() {
+  const count = daily.meadow.length;
+  const short = Math.max(0, BOX_PRICE - daily.wallet);
+  const message = count === animals.length ? "Your Meadow is full!"
+    : short > 0 ? `${coins(short)} more ${short === 1 ? "coin" : "coins"} to your next animal box`
+    : "You have enough coins for an animal box!";
+  return `<section class="meadow-link">
+    <p>${escape(message)}</p>
+    ${action("open-meadow", "Visit Meadow", { wide: true })}
+  </section>`;
+}
+
+function meadow() {
+  const collection = daily.meadow;
+  const full = collection.length === animals.length;
+  const short = Math.max(0, BOX_PRICE - daily.wallet);
+  const residents = collection.map(animal => `<li class="resident ${animal.motion}${boxArrival?.id === animal.id ? " new-resident" : ""}">
+    <span class="resident-art">${animalSprite(animal)}</span>
+    <span class="resident-name">${escape(animal.name)}</span>
+  </li>`).join("");
+  return `<section class="ticket meadow">
+    <div class="ticket-heading">
+      <h1 tabindex="-1">Meadow</h1>
+      <p class="eyebrow">${collection.length} / ${animals.length} animals</p>
+    </div>
+    <div class="meadow-field">
+      ${residents ? `<ul class="meadow-residents" aria-label="Your animals">${residents}</ul>`
+        : '<p class="meadow-empty">It’s quiet here. Open a box to meet your first animal.</p>'}
+    </div>
+    ${boxArrival ? `<p class="meadow-arrival" tabindex="-1">New arrival: <strong>${escape(boxArrival.name)}</strong>!</p>` : ""}
+    <div class="meadow-shop">
+      <div class="meadow-shop-heading">${boxSprite(Boolean(boxArrival))}<div><h2>Animal box</h2><p class="eyebrow">Wallet · ${coins(daily.wallet)} coins</p></div></div>
+      ${full ? "<p>You’ve found all six animals!</p>" : `
+        <p>Each box contains one random animal you don’t have yet.</p>
+        ${action("open-animal-box", `Open a box · ${coins(BOX_PRICE)} coins`, { primary: true, wide: true, disabled: !daily.canOpenBox })}
+        ${short ? `<p>${coins(short)} more ${short === 1 ? "coin" : "coins"} needed. Sell prizes in the Vault to add to your wallet.</p>` : ""}`}
+    </div>
+  </section>`;
+}
+
 function render({ heading = false, focus = null } = {}) {
-  const content = page === "vault" ? vault() : page === "receipt" ? receipt()
+  const content = page === "meadow" ? meadow() : page === "vault" ? vault() : page === "receipt" ? receipt()
     : ({ free: freeTicket, puzzle: puzzleTicket, receipt, return: returnTicket, retry: retryTicket, "retry-result": retryTicket })[game.stage]();
   const notice = !game.practice && !game.storageAvailable
     ? '<p class="notice">Your browser is keeping progress for this tab only.</p>' : "";
@@ -380,8 +422,17 @@ root.addEventListener("click", event => {
     case "close-retry":
       changed = game.closeRetry();
       break;
-    case "replay":
-      changed = daily.buyReplay();
+    case "open-meadow":
+      if (game.practice) return;
+      boxArrival = null;
+      page = "meadow";
+      break;
+    case "open-animal-box":
+      if (page !== "meadow" || game.practice) return;
+      boxArrival = daily.openAnimalBox();
+      changed = Boolean(boxArrival);
+      keepScroll = true;
+      if (changed) announcements.textContent = `${boxArrival.name} joined your Meadow. Wallet: ${coins(daily.wallet)} coins.`;
       break;
     case "practice":
       if (!practiceEnabled) return;
@@ -401,7 +452,8 @@ root.addEventListener("click", event => {
       changed = false;
   }
   if (changed) {
-    const focus = actionName === "inspect" ? `[data-tile="${viewedOption}"]`
+    const focus = actionName === "open-animal-box" ? ".meadow-arrival"
+      : actionName === "inspect" ? `[data-tile="${viewedOption}"]`
       : actionName === "sell" ? '[data-action="sell"], [data-action="return-to-game"]' : null;
     render({ heading: !keepScroll, focus });
   }

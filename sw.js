@@ -1,8 +1,8 @@
 const prefix = "goldleaf-web:" + self.registration.scope + ":";
-const cacheName = prefix + "7";
+const cacheName = prefix + "8";
 const assets = [
   "./", "./index.html", "./styles.css", "./app.js", "./game.js", "./catalog.js",
-  "./scratch.js", "./manifest.webmanifest", "./assets/goldleaf.png", "./assets/goldleaf-pixel.ttf"
+  "./scratch.js", "./meadow.js", "./manifest.webmanifest", "./assets/goldleaf.png", "./assets/goldleaf-pixel.ttf"
 ];
 const assetUrls = new Set(assets.map(path => new URL(path, self.registration.scope).href));
 
