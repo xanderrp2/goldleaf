@@ -342,6 +342,7 @@ h1, h2, h3, p { margin: 0; }
 .resident.hop .animal-sprite { animation: meadow-hop 3s infinite; }
 .resident.nod .animal-sprite { animation: meadow-nod 3.7s infinite; }
 .resident.waddle .animal-sprite { animation: meadow-waddle 3.3s infinite; }
+.resident.sigh .animal-sprite { animation: meadow-sigh 4.3s infinite; }
 .resident:nth-child(even) .animal-sprite { animation-delay: -.9s; }
 .resident.new-resident .resident-art { animation: meadow-arrive .55s ease-out both; }
 .resident-name {
@@ -370,6 +371,10 @@ h1, h2, h3, p { margin: 0; }
 @keyframes meadow-nod {
   0%, 37%, 69%, 100% { transform: none; }
   52% { transform: rotate(-5deg) scaleY(.96); }
+}
+@keyframes meadow-sigh {
+  0%, 35%, 76%, 100% { transform: none; }
+  49%, 61% { transform: translateY(2px) scale(1.03, .94); }
 }
 @keyframes meadow-waddle {
   0%, 40%, 78%, 100% { transform: none; }

@@ -3,7 +3,7 @@ export const BOX_PRICE = 1000;
 // Original pixel sprites. Each visible character is one pixel in the palette below.
 const ink = { k: "#30263b", w: "#fff2dc", p: "#ed9aa7", o: "#df793f",
   a: "#a4493c", y: "#ffd674", b: "#7f503e", l: "#adc684", g: "#669065",
-  d: "#6383ab", h: "#98c5df", s: "#b59bc9", r: "#775c99" };
+  d: "#6383ab", h: "#98c5df", s: "#b59bc9", r: "#775c99", j: "#515463", x: "#9698a5" };
 
 export const animals = [
   { id: "rabbit", name: "Clover the Rabbit", motion: "hop", pixels: [
@@ -35,12 +35,37 @@ export const animals = [
     ".....kk.kk......","....kbkkbk.kk...","..kkbabbabkkbk..",
     ".kbbaabaababak..",".kabbabbababbk..",".kbababbbawkkk..",
     ".kbabbabwwwwk...",".kabbabwwkwwwkk.",".kbabbwwwwwwwkkk",
-    "..kkbwwwwwwwwkk.","....kkwwwwwkk...",".....kkkkkk....."] }
+    "..kkbwwwwwwwwkk.","....kkwwwwwkk...",".....kkkkkk....."] },
+  { id: "raccoon", name: "Raccoon", motion: "waddle", pixels: [
+    "..kk......kk....","..kxk....kxk....","..kwxkkkkxwk....","..kxxxxxxxxk....",
+    ".kxkkxxxxkkxk...","kxkwwkxxkwwkxk..","kwwkwwwjwwkwwk..",".kkwwwwwwwwkk...",
+    "...kkxxxxkk..kk.","...kxwwwxxk.kxjk","..kxwwwwxxkkxjk.","..kxxwwxxxjxjk..",
+    "...kkxkxkkjkk...",".....kkk..kk...."] },
+  { id: "goose", name: "Goose", motion: "waddle", pixels: [
+    "...kkkk.........","..kwwwwk........",".koywkwwk.......","kooywwwwk.......",
+    ".kkkwwkk........","...kwwk.........","...kwwk.........","...kwwk....kk...",
+    "...kwwwkkkwwk...","..kwwwwwwwwwk...","..kwwhhwwwwk....","...kwwwwwwk.....",
+    "....kkkkkk......",".....kokok......","....kkk.kkk....."] },
+  { id: "bad-news-bear", name: "Bad News Bear", motion: "sigh", pixels: [
+    "..kkk......kkk..",".kbbbk....kbbbk.",".kbabkkkkkkbabk.","..kbbbbbbbbbbk..",
+    "..kbbkbbbbkbbk..","..kbkbwwwwbkbk..","..kbbwkkwwhbbk..","...kbwwkwwhbk...",
+    "...kkwwkwwkk....","..kbbkkkkkkbk...","..kbwwwwwwwbk...","..kbbwwwwwbbk...",
+    "...kkbbkbbkk....",".....kk.kk......"] },
+  { id: "good-news-gecko", name: "Good News Gecko", motion: "hop", pixels: [
+    "..kk....kk......",".kllk..kllk.....",".klklkkkklk.....",".kllllllllk.....",
+    ".kgllllllgk.....","..klkwwklk......","...klkklk....kk.","....klllk...klk.",
+    "..kkllylkk.klk..",".klllyyyllkllk..","..kklyylylylk...","...klllklkkk....",
+    "..klk.kllk......","..kk...kk......."] },
+  { id: "gnome", name: "Gnome", motion: "nod", pixels: [
+    ".......kk.......","......kaak......",".....kaaaak.....",".....kaoaaak....",
+    "....kaaoaaaak...","...kaaaaaaaaak..","..kkkkkkkkkkkk..","...kwwpypwwk....",
+    "...kwwpypwwk....","..kwwwwwwwwwk...",".kdwwwjwwwwdk...","..kdwwwwwddk....",
+    "...kddkdddk.....","...kkk.kkkk....."] }
 ];
 
 export function animalSprite(animal) {
   const pixels = animal.pixels.flatMap((row, y) => [...row].map((pixel, x) =>
-    ink[pixel] ? '<path fill="' + ink[pixel] + '" d="M' + x + ' ' + (y + 14 - animal.pixels.length) + 'h1v1H' + x + 'z"/>' : ""
+    ink[pixel] ? '<path fill="' + ink[pixel] + '" d="M' + x + ' ' + (y + Math.max(0, 14 - animal.pixels.length)) + 'h1v1H' + x + 'z"/>' : ""
   )).join("");
   return '<svg class="animal-sprite" viewBox="0 0 16 15" shape-rendering="crispEdges" aria-hidden="true" focusable="false">' + pixels + '</svg>';
 }

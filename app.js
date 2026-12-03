@@ -283,7 +283,7 @@ function meadow() {
   return `<section class="ticket meadow">
     <div class="ticket-heading">
       <h1 tabindex="-1">Meadow</h1>
-      <p class="eyebrow">${collection.length} / ${animals.length} animals</p>
+      <p class="eyebrow">${collection.length} / ${animals.length} residents</p>
     </div>
     <div class="meadow-field">
       ${residents ? `<ul class="meadow-residents" aria-label="Your animals">${residents}</ul>`
@@ -292,7 +292,7 @@ function meadow() {
     ${boxArrival ? `<p class="meadow-arrival" tabindex="-1">New arrival: <strong>${escape(boxArrival.name)}</strong>!</p>` : ""}
     <div class="meadow-shop">
       <div class="meadow-shop-heading">${boxSprite(Boolean(boxArrival))}<div><h2>Animal box</h2><p class="eyebrow">Wallet · ${coins(daily.wallet)} coins</p></div></div>
-      ${full ? "<p>You’ve found all six animals!</p>" : `
+      ${full ? `<p>You’ve found all ${animals.length} Meadow residents!</p>` : `
         <p>Each box contains one random animal you don’t have yet.</p>
         ${action("open-animal-box", `Open a box · ${coins(BOX_PRICE)} coins`, { primary: true, wide: true, disabled: !daily.canOpenBox })}
         ${short ? `<p>${coins(short)} more ${short === 1 ? "coin" : "coins"} needed. Sell prizes in the Vault to add to your wallet.</p>` : ""}`}
