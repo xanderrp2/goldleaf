@@ -1,4 +1,4 @@
-export const BOX_PRICE = 1000;
+export const BOX_PRICE = 500;
 
 // Original pixel sprites. Each visible character is one pixel in the palette below.
 const ink = { k: "#30263b", w: "#fff2dc", p: "#ed9aa7", o: "#df793f",
