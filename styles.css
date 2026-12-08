@@ -349,6 +349,9 @@ h1, h2, h3, p { margin: 0; }
   display: inline-block; margin: 1px auto 0; padding: 3px 4px;
   background: #fff4c9; font-size: .75rem; line-height: 1.25;
 }
+.resident-titles { margin-top: 4px; color: var(--ink); font-size: .75rem; line-height: 1.4; }
+.resident-titles summary { cursor: pointer; padding: 4px 2px; text-decoration: underline; }
+.resident-titles p { margin: 4px 0 0; padding: 5px; background: #fff4c9; overflow-wrap: anywhere; }
 .meadow-arrival {
   text-align: center; padding: 8px; margin-top: 9px; background: #eee8ae;
   animation: meadow-arrive .45s ease-out both;

@@ -279,6 +279,7 @@ function meadow() {
   const residents = collection.map(animal => `<li class="resident ${animal.motion}${boxArrival?.id === animal.id ? " new-resident" : ""}">
     <span class="resident-art">${animalSprite(animal)}</span>
     <span class="resident-name">${escape(animal.name)}</span>
+    ${animal.titles ? `<details class="resident-titles"><summary>Royal titles</summary><p>${escape(animal.titles)}</p></details>` : ""}
   </li>`).join("");
   return `<section class="ticket meadow">
     <div class="ticket-heading">
