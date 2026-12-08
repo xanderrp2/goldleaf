@@ -56,7 +56,7 @@ export const animals = [
     ".kgllllllgk.....","..klkwwklk......","...klkklk....kk.","....klllk...klk.",
     "..kkllylkk.klk..",".klllyyyllkllk..","..kklyylylylk...","...klllklkkk....",
     "..klk.kllk......","..kk...kk......."] },
-  { id: "gnome", name: "Gnome", motion: "nod", pixels: [
+  { id: "gnome", name: "Gnorman the Gnome", titles: "Mayor of the Moss Patch, Keeper of the Tiny Trowel, Undersecretary of Worm Affairs, Chief Inspector of Unlicensed Mushrooms, Chair of the Committee on Pebbles, Acting Commissioner of Lawn Ornaments, and Supreme Auditor of Acorns.", motion: "nod", pixels: [
     ".......kk.......","......kaak......",".....kaaaak.....",".....kaoaaak....",
     "....kaaoaaaak...","...kaaaaaaaaak..","..kkkkkkkkkkkk..","...kwwpypwwk....",
     "...kwwpypwwk....","..kwwwwwwwwwk...",".kdwwwjwwwwdk...","..kdwwwwwddk....",
