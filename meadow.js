@@ -31,7 +31,7 @@ export const animals = [
     "..khddkddkddhk..","..kphddppddhpk..","...khhhhhhhhk...",
     "...kddddddddk.kk","...kdhdddddk.kdk","..kddhddddkkkdk.",
     "..kddhhdddddkk..","...kkhhkkhhk....",".....kk..kk....."] },
-  { id: "hedgehog", name: "Garry the Hedgehog", titles: "First of His Quills, Duke of the Damp Log, Earl of the Empty Box, Keeper of the Golden Acorn, Warden of the West Hedge, Inspector of Suspicious Leaves, and Supreme Snuffler of the Meadow.", motion: "waddle", pixels: [
+  { id: "hedgehog", name: "Bramble the Hedgehog", titles: "First of His Quills, Duke of the Damp Log, Earl of the Empty Box, Keeper of the Golden Acorn, Warden of the West Hedge, Inspector of Suspicious Leaves, and Supreme Snuffler of the Meadow.", motion: "waddle", pixels: [
     ".....kk.kk......","....kbkkbk.kk...","..kkbabbabkkbk..",
     ".kbbaabaababak..",".kabbabbababbk..",".kbababbbawkkk..",
     ".kbabbabwwwwk...",".kabbabwwkwwwkk.",".kbabbwwwwwwwkkk",
