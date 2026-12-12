@@ -1,3 +1,5 @@
+import { newClueRows } from "./new-clues.js";
+
 // Goldleaf item artwork: 32×32 pixel grids. The foil uses these exact same outlines.
 export const items = {
   "key": {"name":"Key","palette":["#28182c","#633741","#996044","#c98746","#efb962","#ffdfa0","#fff3c7"],"pixels":["................................","................................","................................","................................","................................","................................",".....11111111111................",".....13333333331................",".....13222222221................","..1116633322233311..............","..1336611111133331..............","..13231......14321..............","..13231......14321..............","..13231......14321..............","..13221......1434411111111111...","..13221......1434433333333331...","..13221......1434422222222221...","..132331111114444466666644221...","..132335555554444466666644221...","..111334444444444466666644221...",".....132222222222233322233221...",".....111111111111133311133221...","..................131...13221...","..................131...13221...","..................111...11111...","................................","................................","................................","................................","................................","................................","................................"]},
@@ -57,7 +59,7 @@ export const items = {
   "padlock": {"name":"Padlock","palette":["#28182c","#543e59","#636981","#8c9ca9","#bdc9cb","#dfe5d6","#fff4d0"],"pixels":["................................","................................",".........1111111111111..........",".........1333333333331..........","......111332222222223311........","......133331111111113331........","....1133321.........1433111.....","....1333321.........1433331.....","....1333321.........1433221.....","....1333321.........1333221.....","....1333321.........1333221.....","....1333321.........1333221.....","....1333321.........1333221.....","....13222221111111112222221.....","....13222223333333332222221.....","..116666666666666666666666611...","..136666666666666666666666631...","..136666666666666666666666621...","..136644444442222244444433321...","..136644444442222244444433321...","..136644444444422244444433321...","..136644444444422244444433321...","..136644444444444444444433321...","..136644444444444444444433321...","..133333333333333333333333321...","..133333333333333333333333321...","..113333333333333333333333311...","....13222222222222222222221.....","....11111111111111111111111.....","................................","................................","................................"]}
 };
 
-export const clues = [
+const legacyClues = [
   { question: "Which tool opens a nailed crate with the least damage?", options: [
     {"relic": "crowbar", "rarity": "legendary", "explanation": "A crowbar lifts the nailed lid with leverage, leaving the boards mostly intact."},
     {"relic": "chisel", "rarity": "rare", "explanation": "A chisel can start a gap, but its sharp edge can gouge the wood."},
@@ -499,3 +501,60 @@ export const clues = [
     {"relic": "drum", "rarity": "junk", "explanation": "This item doesn’t help solve the clue."}
   ]}
 ];
+
+// Keep legacy packs at their original indexes: a saved ticket stores only its pack index.
+export const LEGACY_CLUE_COUNT = legacyClues.length;
+
+const uses = {
+  key: "turns a matching lock", comb: "guides strands with closely spaced teeth",
+  saw: "cuts with a toothed blade", lantern: "carries a sheltered source of light",
+  hourglass: "times an interval with flowing sand", anchor: "holds a line to the bed below",
+  mushroom: "is a fungal fruiting body", shell: "is a hard casing made by an animal",
+  compass: "indicates a heading", crowbar: "lifts or pries using leverage",
+  chainsaw: "cuts with teeth on a moving chain", spoon: "scoops a small portion in a shallow bowl",
+  chisel: "pares material with a rigid cutting edge", mallet: "delivers a broad blunt strike",
+  rope: "ties or supports things with a long flexible line", pulley: "routes a rope around grooved wheels",
+  hook: "catches an exposed loop or edge", magnet: "pulls on iron and some other metals",
+  mirror: "redirects light by reflection", lens: "bends rays to focus or magnify",
+  telescope: "magnifies a distant subject through one eyepiece", sextant: "measures angles between lines of sight",
+  chipLog: "estimates speed through water from a marked line", sieve: "separates particles by size using mesh",
+  brush: "sweeps or spreads a coating with bristles", flask: "holds liquid in a sealable travel vessel",
+  wedge: "increases in thickness along its length", needle: "pierces a small hole or carries a thread",
+  thread: "ties or stitches with a fine flexible strand", scissors: "can shear between two closing blades",
+  thimble: "protects a single fingertip", button: "fastens fabric through a slit or loop",
+  quill: "writes with a trimmed feather nib", inkBottle: "stores ink under a lid",
+  envelope: "holds flat contents inside a folded pocket", waxSeal: "leaves a hardened wax impression",
+  stamp: "shows that postage was paid", candle: "feeds wax through a wick for light",
+  matchstick: "briefly lights from a treated head", bell: "rings when a striker hits the metal body",
+  drum: "sounds as a stretched head vibrates", tuningFork: "sounds at a reference pitch",
+  prism: "refracts light through angled faces", binoculars: "can magnify with paired eyepieces",
+  shovel: "cuts into and scoops loose material", wateringCan: "delivers water through a long spout",
+  rake: "draws surface material sideways with tines", basket: "carries loose objects in an open container",
+  acorn: "contains an oak seed", pineCone: "has overlapping woody scales",
+  whisk: "mixes or beats air into liquids", rollingPin: "flattens dough under a rolling cylinder",
+  funnel: "channels material into a narrow mouth", teapot: "steeps and serves tea through a spout",
+  padlock: "joins aligned loops with a locking shackle"
+};
+
+const itemIds = Object.keys(items);
+const newClues = newClueRows.map(([best, close, partial, stretch, question, explanation], index) => {
+  const choices = [best, close, partial, stretch];
+  const offset = (index * 11) % itemIds.length;
+  const junk = [...itemIds.slice(offset), ...itemIds.slice(0, offset)]
+    .filter(id => !choices.includes(id)).slice(0, 5);
+  return {
+    question,
+    options: [
+      { relic: best, rarity: "legendary", explanation },
+      ...choices.slice(1).map((relic, rank) => ({
+        relic, rarity: ["rare", "uncommon", "common"][rank],
+        explanation: rank === 0
+          ? `Close: this item ${uses[relic]}. The better fit: ${explanation}`
+          : `This item ${uses[relic]}, but it isn't the best fit for this clue.`
+      })),
+      ...junk.map(relic => ({ relic, rarity: "junk", explanation: "This item doesn't help solve the clue." }))
+    ]
+  };
+});
+
+export const clues = [...legacyClues, ...newClues];

@@ -6,27 +6,27 @@ const ink = { k: "#30263b", w: "#fff2dc", p: "#ed9aa7", o: "#df793f",
   d: "#6383ab", h: "#98c5df", s: "#b59bc9", r: "#775c99", j: "#515463", x: "#9698a5" };
 
 export const animals = [
-  { id: "rabbit", name: "Clover the Rabbit", motion: "hop", pixels: [
+  { id: "rabbit", name: "Clover Bun Jovi", motion: "hop", pixels: [
     ".....kk...kk....","....kwwk.kwwk...","....kwpk.kpwk...","....kwpkkkpwk...",
     ".....kwwwwwk....","....kwwwwwwwk...","...kwwkwwwkwwk..","...kppwwwwwppk..",
     "....kwwwpwwwk...","...kkwwwwwwwkk..","..kwwwwwwwwwwwk.","..kwwwwwwwwwwwk.",
     "...kwwwkkwwwk...","....kkk..kkk...."] },
-  { id: "fox", name: "Ember the Fox", motion: "nod", pixels: [
+  { id: "fox", name: "Ember Von Tiptoe", motion: "nod", pixels: [
     "..kk.......kk...","..kok.....kok...","..kookkkkkoook..","..kowooooowok...",
     "..kooooooooook..","..kookooookook..","..kwwwoooowwwk..","...kwwwwwwwk....",
     "....kkwkwkk.kk..","...koooooookowk.","..kaoooooookowk.","..kookoooookwwk.",
     "...kk.kkokkwwk..","........kkkkk..."] },
-  { id: "duck", name: "Puddle the Duck", motion: "waddle", pixels: [
+  { id: "duck", name: "Puddle Quackwell", motion: "waddle", pixels: [
     ".......kkkk.....","......kyyyyk....",".....kyyyyyyk...",".....kyyykyyykk.",
     ".....kyyyyyyookk","......kyyyyooook","...kkkkyyyyykkk.",
     "..kyyyyyyyyyk...","..kyyyyyyyyyk...","...kyyyyyyyk....","....kkkkkkk.....",
     ".....kok.kok....",".....kkk.kkk...."] },
-  { id: "frog", name: "Moss the Frog", motion: "hop", pixels: [
+  { id: "frog", name: "Moss Hopsalot", motion: "hop", pixels: [
     "....kk....kk....","...kllk..kllk...","..klklkkkkklk...",
     "..kllllllllllk..","..kgllllllllgk..","...klkppllpklk..","...kllkkkkllk...",
     "..kllllllllllk..",".kggllllllllggk.",".kgggllllllgggk.",
     "..kkkggggggkkk..",".....kkkkkk....."] },
-  { id: "cat", name: "Miso the Cat", motion: "nod", pixels: [
+  { id: "cat", name: "Miso Meowgi", motion: "nod", pixels: [
     "...kk.....kk....","...kdk...kdk....","...kdpkkkpdkk...","...kdddddddhk...",
     "..khddkddkddhk..","..kphddppddhpk..","...khhhhhhhhk...",
     "...kddddddddk.kk","...kdhdddddk.kdk","..kddhddddkkkdk.",
@@ -36,22 +36,22 @@ export const animals = [
     ".kbbaabaababak..",".kabbabbababbk..",".kbababbbawkkk..",
     ".kbabbabwwwwk...",".kabbabwwkwwwkk.",".kbabbwwwwwwwkkk",
     "..kkbwwwwwwwwkk.","....kkwwwwwkk...",".....kkkkkk....."] },
-  { id: "raccoon", name: "Raccoon", motion: "waddle", pixels: [
+  { id: "raccoon", name: "Bandit Bincheeks the Raccoon", motion: "waddle", pixels: [
     "..kk......kk....","..kxk....kxk....","..kwxkkkkxwk....","..kxxxxxxxxk....",
     ".kxkkxxxxkkxk...","kxkwwkxxkwwkxk..","kwwkwwwjwwkwwk..",".kkwwwwwwwwkk...",
     "...kkxxxxkk..kk.","...kxwwwxxk.kxjk","..kxwwwwxxkkxjk.","..kxxwwxxxjxjk..",
     "...kkxkxkkjkk...",".....kkk..kk...."] },
-  { id: "goose", name: "Goose", motion: "waddle", pixels: [
+  { id: "goose", name: "Goose Springsteen", motion: "waddle", pixels: [
     "...kkkk.........","..kwwwwk........",".koywkwwk.......","kooywwwwk.......",
     ".kkkwwkk........","...kwwk.........","...kwwk.........","...kwwk....kk...",
     "...kwwwkkkwwk...","..kwwwwwwwwwk...","..kwwhhwwwwk....","...kwwwwwwk.....",
     "....kkkkkk......",".....kokok......","....kkk.kkk....."] },
-  { id: "bad-news-bear", name: "Bad News Bear", motion: "sigh", pixels: [
+  { id: "bad-news-bear", name: "Bad News Bear, Esq.", motion: "sigh", pixels: [
     "..kkk......kkk..",".kbbbk....kbbbk.",".kbabkkkkkkbabk.","..kbbbbbbbbbbk..",
     "..kbbkbbbbkbbk..","..kbkbwwwwbkbk..","..kbbwkkwwhbbk..","...kbwwkwwhbk...",
     "...kkwwkwwkk....","..kbbkkkkkkbk...","..kbwwwwwwwbk...","..kbbwwwwwbbk...",
     "...kkbbkbbkk....",".....kk.kk......"] },
-  { id: "good-news-gecko", name: "Good News Gecko", motion: "hop", pixels: [
+  { id: "good-news-gecko", name: "Good News Gecko, PhD", motion: "hop", pixels: [
     "..kk....kk......",".kllk..kllk.....",".klklkkkklk.....",".kllllllllk.....",
     ".kgllllllgk.....","..klkwwklk......","...klkklk....kk.","....klllk...klk.",
     "..kkllylkk.klk..",".klllyyyllkllk..","..kklyylylylk...","...klllklkkk....",
@@ -60,7 +60,41 @@ export const animals = [
     ".......kk.......","......kaak......",".....kaaaak.....",".....kaoaaak....",
     "....kaaoaaaak...","...kaaaaaaaaak..","..kkkkkkkkkkkk..","...kwwpypwwk....",
     "...kwwpypwwk....","..kwwwwwwwwwk...",".kdwwwjwwwwdk...","..kdwwwwwddk....",
-    "...kddkdddk.....","...kkk.kkkk....."] }
+    "...kddkdddk.....","...kkk.kkkk....."] },
+  { id: "otter", name: "Otter von Splash", motion: "waddle", pixels: [
+    ".....kk..kk.....","....kbk..kbk....","....kbbkkbbk....","...kbbbbbbbbk...",
+    "...kbbkbkbbbk...","...kbbwwwwbbk...","....kwwkwwbk....",".....kwwwwk.....",
+    "..k..kbwwbk..kk.",".kbk.kbwwbkkkbk.",".kbbkkbwwbbbbk..","..kkbbwwwwbkk...",
+    "....kkbbbkk.....",".....kkkkk......"] },
+  { id: "moth", name: "Mothra Stewart", motion: "nod", pixels: [
+    "..k...k..k...k..",".k.k...kk...k.k.",".ksskk.kk.kkssk.","kssssskkkksssssk",
+    "kssysskrrkssyssk","ksywyskrrksywysk","kssysskrrkssyssk",".krssskrrksssrk.",
+    "..krrkkwwkkrrk..","...kskkppkksk...","....kksrrskk....",".....kkkkkk....."] },
+  { id: "axolotl", name: "Axel O’Lotl", motion: "hop", pixels: [
+    ".k..k.....k..k..",".kpkk.....kkpk..","..kapkkkkkpak...","k.apkpppppkpa.k.",
+    "kpkkpppppppkkpk.",".kakpkppkpkak...","...kppwwppk.....","....kwwwwk......",
+    "..kkkpppppkk.kk.",".kppkpppppppkppk","..kkkpppppppppk.",".....kkppppkkk..",
+    "......kkkkk....."] },
+  { id: "possum", name: "Count Possula", motion: "sigh", pixels: [
+    ".....kk.....kk..","....kxpk...kpxk.","....kxxkkkkkxxk.","....kwwxxxxxwwk.",
+    "...kwwkxxxxkwwk.","..kwwwwwwwwwk...","..kpwwwwwwwk....","...kkwwwwkk.....",
+    ".....kxxxkk...k.","...kkxxxxxk..kpk","..kxxxxxxxk.kpk.","..kxxxxxxxkkpk..",
+    "...kkpkpkxkkk...",".....kk.kk......"] },
+  { id: "snail", name: "Shelldon Slowpoke", motion: "nod", pixels: [
+    ".......kkkk.....",".....kkosookk...","....koyyysoyok..","...koykosoyyok..",
+    "...koykoksoyyok.","...koykookoyyok.","..kkoykkkoyyok..",".k..koyyyyyyok..",
+    ".k.k.kkoooook...",".klklkkokkkk....",".kllkllllllllk..","..kggllllllllgk.",
+    "...kkkkkkkkkkk.."] },
+  { id: "capybara", name: "Capy McCouch", motion: "sigh", pixels: [
+    ".....kk.kk......","....kbkkbk......","...kbbbbbbkk....","..kbabbbbabbkk..",
+    "..kbbbbbbbbbbk..","..kbbkbbbkbbbk..","..kbbyybbbyybk..",".kbbbyyyyyybkk..",
+    ".kbbbbykkyyk....",".kbbbbbbyykk....",".kbbbbbbbkk.....","..kbbkbbbk......",
+    "..kkk.kkk......."] },
+  { id: "crow", name: "Edgar Allan Croak", motion: "nod", pixels: [
+    ".......kkkk.....","......kjjjjkk...",".....kjxxjjjjk..",".....kjjjwkjjjk.",
+    ".....kjjjkjjjkkk","......kjjjkjjook",".......kjjkkkkk.","......kjjxjk....",
+    ".....kjjxxxk....","..kkkjjxxjjk....",".kjjjxjjjjk.....","..kkjjjjkk......",
+    "....kkokk.......",".....kk.kk......"] }
 ];
 
 export function animalSprite(animal) {

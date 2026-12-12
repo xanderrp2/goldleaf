@@ -1,4 +1,4 @@
-import { clues, items } from "./catalog.js";
+import { clues, items, LEGACY_CLUE_COUNT } from "./catalog.js";
 import { animals, BOX_PRICE } from "./meadow.js";
 
 export const PICK_COUNT = 3;
@@ -9,6 +9,10 @@ export const rarityValues = { junk: 0, common: 1, uncommon: 10, rare: 20, legend
 const rarityRanks = ["junk", "common", "uncommon", "rare", "legendary"];
 const streakRates = [100, 120, 144, 173, 200];
 const packCount = clues.length / ROUND_COUNT;
+const legacyPackCount = LEGACY_CLUE_COUNT / ROUND_COUNT;
+const newPackCount = packCount - legacyPackCount;
+const launchDay = Date.parse("2026-12-14") / 86400000;
+const mod = (value, size) => ((value % size) + size) % size;
 
 function random(seed) {
   let state = seed >>> 0;
@@ -43,7 +47,10 @@ export function dateKey(now = new Date()) {
 
 function dailyPack(key) {
   const day = Math.floor(Date.parse(key) / 86400000);
-  return ((day % packCount) + packCount) % packCount;
+  const daysSinceLaunch = day - launchDay;
+  if (daysSinceLaunch < 0) return mod(day, legacyPackCount);
+  if (daysSinceLaunch < newPackCount) return legacyPackCount + daysSinceLaunch;
+  return mod(daysSinceLaunch - newPackCount, packCount);
 }
 
 function newTicket(key, pack = dailyPack(key), replay = false, firstFree = null) {
