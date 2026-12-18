@@ -263,7 +263,7 @@ function vault() {
 function meadowLink() {
   const count = daily.meadow.length;
   const short = Math.max(0, BOX_PRICE - daily.wallet);
-  const message = count === animals.length ? "Your Meadow is full!"
+  const message = count === animals.length ? "You’ve met every species. Your Meadow can still grow!"
     : short > 0 ? `${coins(short)} more ${short === 1 ? "coin" : "coins"} to your next animal box`
     : "You have enough coins for an animal box!";
   return `<section class="meadow-link">
@@ -279,24 +279,24 @@ function meadow() {
   const residents = collection.map(animal => `<li class="resident ${animal.motion}${boxArrival?.id === animal.id ? " new-resident" : ""}">
     <span class="resident-art">${animalSprite(animal)}</span>
     <span class="resident-name">${escape(animal.name)}</span>
+    ${animal.count > 1 ? `<span class="resident-count" aria-label="${animal.count} of this species">×${coins(animal.count)}</span>` : ""}
     ${animal.titles ? `<details class="resident-titles"><summary>Royal titles</summary><p>${escape(animal.titles)}</p></details>` : ""}
   </li>`).join("");
   return `<section class="ticket meadow">
     <div class="ticket-heading">
       <h1 tabindex="-1">Meadow</h1>
-      <p class="eyebrow">${collection.length} / ${animals.length} residents</p>
+      <p class="eyebrow">${collection.length} / ${animals.length} species · ${coins(collection.reduce((sum, animal) => sum + animal.count, 0))} residents</p>
     </div>
     <div class="meadow-field">
       ${residents ? `<ul class="meadow-residents" aria-label="Your animals">${residents}</ul>`
         : '<p class="meadow-empty">It’s quiet here. Open a box to meet your first animal.</p>'}
     </div>
-    ${boxArrival ? `<p class="meadow-arrival" tabindex="-1">New arrival: <strong>${escape(boxArrival.name)}</strong>!</p>` : ""}
+    ${boxArrival ? `<p class="meadow-arrival" tabindex="-1">${boxArrival.count > 1 ? "Another arrival" : "New arrival"}: <strong>${escape(boxArrival.name)}</strong>!${boxArrival.count > 1 ? ` You now have ${coins(boxArrival.count)}.` : ""}</p>` : ""}
     <div class="meadow-shop">
       <div class="meadow-shop-heading">${boxSprite(Boolean(boxArrival))}<div><h2>Animal box</h2><p class="eyebrow">Wallet · ${coins(daily.wallet)} coins</p></div></div>
-      ${full ? `<p>You’ve found all ${animals.length} Meadow residents!</p>` : `
-        <p>Each box contains one random animal you don’t have yet.</p>
+      ${full ? `<p>You’ve found all ${animals.length} species. Boxes can still grow your groups!</p>` : `<p>Each box can bring a new species or a friend for one you already have.</p>`}
         ${action("open-animal-box", `Open a box · ${coins(BOX_PRICE)} coins`, { primary: true, wide: true, disabled: !daily.canOpenBox })}
-        ${short ? `<p>${coins(short)} more ${short === 1 ? "coin" : "coins"} needed. Sell prizes in the Vault to add to your wallet.</p>` : ""}`}
+        ${short ? `<p>${coins(short)} more ${short === 1 ? "coin" : "coins"} needed. Sell prizes in the Vault to add to your wallet.</p>` : ""}
     </div>
   </section>`;
 }
@@ -433,7 +433,7 @@ root.addEventListener("click", event => {
       boxArrival = daily.openAnimalBox();
       changed = Boolean(boxArrival);
       keepScroll = true;
-      if (changed) announcements.textContent = `${boxArrival.name} joined your Meadow. Wallet: ${coins(daily.wallet)} coins.`;
+      if (changed) announcements.textContent = `${boxArrival.name} joined your Meadow. You have ${boxArrival.count} of this species. Wallet: ${coins(daily.wallet)} coins.`;
       break;
     case "practice":
       if (!practiceEnabled) return;
