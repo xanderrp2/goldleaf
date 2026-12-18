@@ -143,7 +143,7 @@ export class GoldleafGame {
     }
     // Older saves have no collection. Ignore unknown IDs without resetting other progress.
     this.data.animals = Array.isArray(this.data.animals)
-      ? [...new Set(this.data.animals.filter(id => animals.some(animal => animal.id === id)))] : [];
+      ? this.data.animals.filter(id => animals.some(animal => animal.id === id)) : [];
   }
 
   get ticket() { return this.data.ticket; }
@@ -157,8 +157,10 @@ export class GoldleafGame {
   }
   get vaultValue() { return this.data.prizes.reduce((total, prize) => total + prize.coins, 0); }
   get bestCount() { return this.ticket.answers.filter(answer => answer.prize.rarity === "legendary").length; }
-  get meadow() { return this.data.animals.map(id => animals.find(animal => animal.id === id)); }
-  get canOpenBox() { return !this.practice && this.wallet >= BOX_PRICE && this.data.animals.length < animals.length; }
+  get meadow() { const counts = new Map();
+    for (const id of this.data.animals) counts.set(id, (counts.get(id) ?? 0) + 1);
+    return [...counts].map(([id, count]) => ({ ...animals.find(animal => animal.id === id), count })); }
+  get canOpenBox() { return !this.practice && this.wallet >= BOX_PRICE; }
   get retryOptions() {
     if (this.practice || !this.completed || this.ticket.replay || this.ticket.retry) return [];
     return this.ticket.answers.flatMap(({ prize }, round) => prize.rarity === "legendary" ? [] : [{
@@ -318,12 +320,15 @@ export class GoldleafGame {
 
   openAnimalBox() {
     if (!this.canOpenBox) return null;
-    const available = animals.filter(animal => !this.data.animals.includes(animal.id));
+    const owned = new Set(this.data.animals);
+    const fresh = animals.filter(animal => !owned.has(animal.id));
+    const repeats = animals.filter(animal => owned.has(animal.id));
+    const available = !repeats.length || (fresh.length && randomSeed() / 4294967296 < .65) ? fresh : repeats;
     const animal = available[Math.floor(randomSeed() / 4294967296 * available.length)];
     this.data.wallet -= BOX_PRICE;
     this.data.animals.push(animal.id);
     this.save();
-    return animal;
+    return { ...animal, count: this.data.animals.filter(id => id === animal.id).length };
   }
 
   nextPractice() {
