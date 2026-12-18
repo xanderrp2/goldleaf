@@ -393,3 +393,10 @@ h1, h2, h3, p { margin: 0; }
   .animal-box.is-open .box-lid { animation: none !important; }
   .animal-box.is-open .box-lid { transform: translateY(-2px) rotate(-18deg); }
 }
+
+.resident-count { display: inline-block; margin-top: 3px; padding: 1px 5px; border: 1px solid currentColor; border-radius: 7px; font-size: .78rem; font-weight: 700; }
+.animal-buddy-left { animation: meadow-buddy-bob 2.1s steps(1,end) infinite; }
+.animal-buddy-back { animation: meadow-buddy-bob 2.7s steps(1,end) -.4s infinite; }
+.animal-buddy-front { animation: meadow-buddy-bob 2.4s steps(1,end) -1s infinite; }
+@keyframes meadow-buddy-bob { 0%, 100% { transform: translateY(0); } 46% { transform: translateY(-1px); } 60% { transform: translateY(0); } }
+@media (prefers-reduced-motion: reduce) { .animal-buddy-left, .animal-buddy-back, .animal-buddy-front { animation: none; } }

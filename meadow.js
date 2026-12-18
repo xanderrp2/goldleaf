@@ -95,13 +95,25 @@ export const animals = [
     ".....kjjjkjjjkkk","......kjjjkjjook",".......kjjkkkkk.","......kjjxjk....",
     ".....kjjxxxk....","..kkkjjxxjjk....",".kjjjxjjjjk.....","..kkjjjjkk......",
     "....kkokk.......",".....kk.kk......"] }
+,
+  { id: "bee", name: "Buzz Aldrin", motion: "hop", pixels: [".....kk.kk......","....kwhkhwk.....","....khhkhhkkkk..","...kkkkkkkykyk..","..kykykykykykk..",".kykykykykykjk..",".kykykykykykk...","..kkkkkkkkkk....","....k..k..k....."] },
+  { id: "owl", name: "Owl Pacino", motion: "nod", pixels: ["...kk....kk.....","...kbkkkkbk.....","...kbbbbbbk.....","..kbwwbbwwbk....","..kbwkbwkbbk....","..kbbbybbbbk....","..kbwwwwwbbk....","..kbwwwwwbbk....","...kbbbbbbk.....","....kkkkkk......","....yy..yy......"] },
+  { id: "turtle", name: "Sir Turtley McTurnip", motion: "waddle", pixels: [".....kkkkkk.....","...kkggllggk....","..kgllggllgkk...","..kggllgglgkgkk.",".kkglggllggkglk.",".kggkkkkkkkggkk.","..kkgk...kgkk...","...kk.....kk...."] },
+  { id: "bat", name: "Bat Damon", motion: "hop", pixels: ["..k.........k...",".kkk.......kkk..",".krsk.k.k.ksrk..","krrrskkkkksrrrk.","krrrrkrrrkrrrrk.","krrkkkwwkkkrrrk.","kkk..krprk..kkk.",".....krrrk......","......kkk......."] },
+  { id: "llama", name: "Llama Del Rey", motion: "nod", pixels: [".........k.k....","........kwkwk...","........kwwwkk..","........kwkwkk..","........kwwwk...","........kwwk....","..kkkkkkkwwk....",".kwwwwwwwwwk....",".kwpwpwwwwwk....","..kwwwwwwkk.....","..kwkkkkwk......","..kwk..kwk......","..kkk..kkk......"] },
+  { id: "skunk", name: "Stink Panther", motion: "waddle", pixels: ["..kkk...........",".kjwwk..........",".kjjwwk.........",".kjkjwwkkkk.....","..kjjjwwjjjkk...","..kjjjjwwjjjjk..","...kjjjjjjjjpk..","...kjjjjkjjkk...","....kkkkkkk.....","....kk..kk......"] }
 ];
 
 export function animalSprite(animal) {
   const pixels = animal.pixels.flatMap((row, y) => [...row].map((pixel, x) =>
     ink[pixel] ? '<path fill="' + ink[pixel] + '" d="M' + x + ' ' + (y + Math.max(0, 14 - animal.pixels.length)) + 'h1v1H' + x + 'z"/>' : ""
   )).join("");
-  return '<svg class="animal-sprite" viewBox="0 0 16 15" shape-rendering="crispEdges" aria-hidden="true" focusable="false">' + pixels + '</svg>';
+  const svg = (body, box) => '<svg class="animal-sprite" viewBox="' + box + '" shape-rendering="crispEdges" aria-hidden="true" focusable="false">' + body + '</svg>';
+  if (!(animal.count > 1)) return svg(pixels, "0 0 16 15");
+  const buddy = (pose, transform) => '<g transform="' + transform + '"><g class="' + pose + '">' + pixels + '</g></g>';
+  return svg((animal.count > 2 ? buddy("animal-buddy-back", "translate(9 0) scale(.7)") : "") +
+    buddy("animal-buddy-left", "translate(0 2) scale(.75)") +
+    buddy("animal-buddy-front", "translate(11 5) scale(.85)"), "0 0 25 19");
 }
 
 export function boxSprite(open) {
